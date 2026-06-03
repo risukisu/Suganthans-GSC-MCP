@@ -42,8 +42,12 @@ const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const http = __importStar(require("http"));
 const os = __importStar(require("os"));
-const TOKEN_DIR = path.join(os.homedir(), ".gsc-mcp");
-const TOKEN_PATH = path.join(TOKEN_DIR, "oauth-token.json");
+// Token path is overridable per-context via GSC_TOKEN_PATH so multiple Google
+// accounts (e.g. Appsilon vs personal) don't collide on one cached token file.
+// Default preserves the original ~/.gsc-mcp/oauth-token.json behavior.
+const TOKEN_PATH = process.env.GSC_TOKEN_PATH
+    || path.join(os.homedir(), ".gsc-mcp", "oauth-token.json");
+const TOKEN_DIR = path.dirname(TOKEN_PATH);
 // Concurrency guard: if an OAuth flow is already in progress, reuse its promise
 let activeAuthPromise = null;
 function ensureTokenDir() {
